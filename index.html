@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Lost & Found Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-search-location"></i>
+      <span>Campus <strong>Lost & Found</strong></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home" class="active"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="#report-section"><i class="fas fa-plus-circle"></i> Report Item</a></li>
+      <li><a href="#browse-section"><i class="fas fa-list"></i> Browse Items</a></li>
+      <li><a href="#about-section"><i class="fas fa-info-circle"></i> About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-primary" onclick="openModal('reportModal')">
+        <i class="fas fa-plus"></i> Report Item
+      </button>
+    </div>
+    <div class="hamburger" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-university"></i> Campus Portal</div>
+      <h1>Lost Something on <span class="highlight">Campus?</span></h1>
+      <p>Our Lost & Found portal helps students, faculty, and staff reconnect with their lost belongings quickly and easily.</p>
+      <div class="hero-btns">
+        <button class="btn-primary btn-lg" onclick="openModal('reportModal')">
+          <i class="fas fa-exclamation-circle"></i> Report Lost Item
+        </button>
+        <button class="btn-outline btn-lg" onclick="openModal('foundModal')">
+          <i class="fas fa-hand-holding"></i> Report Found Item
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span id="totalItems">0</span><p>Items Listed</p></div>
+        <div class="stat"><span id="resolvedItems">0</span><p>Items Resolved</p></div>
+        <div class="stat"><span id="lostCount">0</span><p>Lost Items</p></div>
+        <div class="stat"><span id="foundCount">0</span><p>Found Items</p></div>
+      </div>
+    </div>
+    <div class="hero-illustration">
+      <div class="floating-card card1"><i class="fas fa-mobile-alt"></i> Phone Found!</div>
+      <div class="floating-card card2"><i class="fas fa-id-card"></i> ID Card Lost</div>
+      <div class="floating-card card3"><i class="fas fa-backpack"></i> Bag Returned!</div>
+      <div class="big-icon"><i class="fas fa-search"></i></div>
+    </div>
+  </section>
+
+  <!-- ===== SEARCH BAR ===== -->
+  <section class="search-bar-section">
+    <div class="search-container">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by item name, category, or location..." oninput="filterItems()" />
+        <button onclick="clearSearch()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="filter-group">
+        <select id="filterCategory" onchange="filterItems()">
+          <option value="">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Stationery">Stationery</option>
+          <option value="ID / Cards">ID / Cards</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Bags">Bags</option>
+          <option value="Keys">Keys</option>
+          <option value="Books">Books</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="filterStatus" onchange="filterItems()">
+          <option value="">All Status</option>
+          <option value="lost">Lost</option>
+          <option value="found">Found</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <select id="filterLocation" onchange="filterItems()">
+          <option value="">All Locations</option>
+          <option value="Library">Library</option>
+          <option value="Cafeteria">Cafeteria</option>
+          <option value="Admin Block">Admin Block</option>
+          <option value="Sports Ground">Sports Ground</option>
+          <option value="Hostel">Hostel</option>
+          <option value="Parking">Parking</option>
+          <option value="Auditorium">Auditorium</option>
+          <option value="Lab">Lab</option>
+          <option value="Classroom">Classroom</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BROWSE SECTION ===== -->
+  <section class="browse-section" id="browse-section">
+    <div class="section-header">
+      <h2><i class="fas fa-layer-group"></i> Browse All Items</h2>
+      <div class="view-toggle">
+        <button id="gridBtn" class="toggle-btn active" onclick="setView('grid')"><i class="fas fa-th"></i></button>
+        <button id="listBtn" class="toggle-btn" onclick="setView('list')"><i class="fas fa-list"></i></button>
+      </div>
+    </div>
+
+    <div class="tab-group">
+      <button class="tab-btn active" onclick="switchTab('all', this)">All Items</button>
+      <button class="tab-btn" onclick="switchTab('lost', this)">🔴 Lost</button>
+      <button class="tab-btn" onclick="switchTab('found', this)">🟢 Found</button>
+      <button class="tab-btn" onclick="switchTab('resolved', this)">✅ Resolved</button>
+    </div>
+
+    <div id="itemsGrid" class="items-grid"></div>
+    <div id="noResults" class="no-results hidden">
+      <i class="fas fa-box-open"></i>
+      <p>No items found. Try adjusting your filters.</p>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section class="how-it-works" id="report-section">
+    <div class="section-header center">
+      <h2><i class="fas fa-cogs"></i> How It Works</h2>
+      <p>Simple steps to report or find your lost belongings</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <i class="fas fa-edit"></i>
+        <h3>Report Item</h3>
+        <p>Fill in the details about the lost or found item including category, location, and description.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <i class="fas fa-search"></i>
+        <h3>Search & Browse</h3>
+        <p>Search through reported items by category, location, or keyword to find your belongings.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <i class="fas fa-phone-alt"></i>
+        <h3>Contact Owner</h3>
+        <p>Connect with the reporter via provided contact details to verify and reclaim the item.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <i class="fas fa-check-circle"></i>
+        <h3>Mark Resolved</h3>
+        <p>Once the item is returned, mark it as resolved to keep the portal clean and updated.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <section class="about-section" id="about-section">
+    <div class="about-content">
+      <div class="about-text">
+        <h2>About This Portal</h2>
+        <p>The <strong>Campus Lost & Found Portal</strong> is a student initiative designed to make it easier for everyone in our campus community to report and recover lost items.</p>
+        <p>Whether you've lost your phone in the library or found someone's ID card in the cafeteria, this portal connects the campus community to ensure belongings are returned safely.</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> Easy item reporting with details</li>
+          <li><i class="fas fa-check"></i> Advanced search and filtering</li>
+          <li><i class="fas fa-check"></i> Contact information for quick resolution</li>
+          <li><i class="fas fa-check"></i> Status tracking (Lost / Found / Resolved)</li>
+          <li><i class="fas fa-check"></i> Mobile-friendly responsive design</li>
+        </ul>
+      </div>
+      <div class="about-stats-box">
+        <h3><i class="fas fa-chart-bar"></i> Quick Stats</h3>
+        <div class="stat-row"><span>Total Items</span><strong id="statTotal">0</strong></div>
+        <div class="stat-row"><span>Lost Items</span><strong id="statLost">0</strong></div>
+        <div class="stat-row"><span>Found Items</span><strong id="statFound">0</strong></div>
+        <div class="stat-row"><span>Resolved</span><strong id="statResolved">0</strong></div>
+        <div class="stat-row"><span>Success Rate</span><strong id="statRate">0%</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <i class="fas fa-search-location"></i>
+        <span>Campus Lost & Found</span>
+        <p>Helping the campus community since 2026</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="#home">Home</a>
+        <a href="#browse-section">Browse Items</a>
+        <a href="#about-section">About</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p><i class="fas fa-envelope"></i> garimarohilla99snp@gmail.com</p>
+        <p><i class="fas fa-phone"></i> +91 7082705273</p>
+        <p><i class="fas fa-map-marker-alt"></i> Admin Block, Room 101</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Campus Lost & Found Portal. Made with <i class="fas fa-heart"></i> for students.</p>
+    </div>
+  </footer>
+
+  <!-- ===== REPORT LOST MODAL ===== -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal">
+      <div class="modal-header lost-header">
+        <h2><i class="fas fa-exclamation-circle"></i> Report Lost Item</h2>
+        <button class="close-btn" onclick="closeModal('reportModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="lostForm" onsubmit="submitLostForm(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-tag"></i> Item Name *</label>
+              <input type="text" id="l-name" placeholder="e.g. Blue Water Bottle" required />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-list-alt"></i> Category *</label>
+              <select id="l-category" required>
+                <option value="">Select Category</option>
+                <option>Electronics</option>
+                <option>Stationery</option>
+                <option>ID / Cards</option>
+                <option>Clothing</option>
+                <option>Bags</option>
+                <option>Keys</option>
+                <option>Books</option>
+                <option>Accessories</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-map-marker-alt"></i> Last Seen Location *</label>
+              <select id="l-location" required>
+                <option value="">Select Location</option>
+                <option>Library</option>
+                <option>Cafeteria</option>
+                <option>Admin Block</option>
+                <option>Sports Ground</option>
+                <option>Hostel</option>
+                <option>Parking</option>
+                <option>Auditorium</option>
+                <option>Lab</option>
+                <option>Classroom</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-calendar"></i> Date Lost *</label>
+              <input type="date" id="l-date" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-align-left"></i> Description *</label>
+            <textarea id="l-description" rows="3" placeholder="Describe the item in detail (color, brand, distinguishing features...)" required></textarea>
+            <div class="form-group">
+            <label><i class="fas fa-image"></i> Upload Item Image</label>
+            <input
+              type="file"
+                id="l-image"
+                accept="image/png, image/jpeg, image/gif"
+                  />
+                  <small>Upload PNG, JPG or GIF (Max 5 MB)</small>
+                  </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Your Name *</label>
+              <input type="text" id="l-reporter" placeholder="Full Name" required />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-phone"></i> Contact Number *</label>
+              <input type="tel" id="l-contact" placeholder="10-digit mobile number"    pattern="[0-9]{10}"
+                maxlength="10"
+                minlength="10"required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Email (Optional)</label>
+            <input type="email" id="l-email" placeholder="your@email.com" required />
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-outline" onclick="closeModal('reportModal')">Cancel</button>
+           <button type="submit" class="btn-primary" id="lostSubmitBtn">
+              <i class="fas fa-paper-plane"></i> Submit Report
+              </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REPORT FOUND MODAL ===== -->
+  <div class="modal-overlay" id="foundModal">
+    <div class="modal">
+      <div class="modal-header found-header">
+        <h2><i class="fas fa-hand-holding"></i> Report Found Item</h2>
+        <button class="close-btn" onclick="closeModal('foundModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="foundForm" onsubmit="submitFoundForm(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-tag"></i> Item Name *</label>
+              <input type="text" id="f-name" placeholder="e.g. Black Wallet" required />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-list-alt"></i> Category *</label>
+              <select id="f-category" required>
+                <option value="">Select Category</option>
+                <option>Electronics</option>
+                <option>Stationery</option>
+                <option>ID / Cards</option>
+                <option>Clothing</option>
+                <option>Bags</option>
+                <option>Keys</option>
+                <option>Books</option>
+                <option>Accessories</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-map-marker-alt"></i> Found Location *</label>
+              <select id="f-location" required>
+                <option value="">Select Location</option>
+                <option>Library</option>
+                <option>Cafeteria</option>
+                <option>Admin Block</option>
+                <option>Sports Ground</option>
+                <option>Hostel</option>
+                <option>Parking</option>
+                <option>Auditorium</option>
+                <option>Lab</option>
+                <option>Classroom</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-calendar"></i> Date Found *</label>
+              <input type="date" id="f-date" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-align-left"></i> Description *</label>
+            <textarea id="f-description" rows="3" placeholder="Describe the item in detail (color, brand, distinguishing features...)" required></textarea>
+            <div class="form-group">
+  <label><i class="fas fa-image"></i> Upload Item Image</label>
+  <input
+    type="file"
+    id="f-image"
+    accept="image/png, image/jpeg, image/gif"
+  />
+  <small>Upload PNG, JPG or GIF (Max 5 MB)</small>
+</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Your Name *</label>
+              <input type="text" id="f-reporter" placeholder="Full Name" required />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-phone"></i> Contact Number *</label>
+              <input type="tel" id="f-contact" placeholder="10-digit mobile number"   pattern="[0-9]{10}"
+                maxlength="10"
+                minlength="10" 
+                required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Email (Optional)</label>
+            <input type="email" id="f-email" placeholder="your@email.com"  required/>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-outline" onclick="closeModal('foundModal')">Cancel</button>
+            <button type="submit" class="btn-success" id="foundSubmitBtn">
+            <i class="fas fa-paper-plane"></i> Submit Report
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ITEM DETAIL MODAL ===== -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header" id="detailHeader">
+        <h2 id="detailTitle"></h2>
+        <button class="close-btn" onclick="closeModal('detailModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg">Item reported successfully!</span>
+  </div>
+
+  <!-- ===== FLOATING BUTTON ===== -->
+  <div class="fab-container">
+    <button class="fab-main" onclick="toggleFab()"><i class="fas fa-plus" id="fabIcon"></i></button>
+    <div class="fab-options" id="fabOptions">
+      <button class="fab-opt lost-opt" onclick="openModal('reportModal'); toggleFab()">
+        <i class="fas fa-exclamation"></i> Lost Item
+      </button>
+      <button class="fab-opt found-opt" onclick="openModal('foundModal'); toggleFab()">
+        <i class="fas fa-hand-holding"></i> Found Item
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
