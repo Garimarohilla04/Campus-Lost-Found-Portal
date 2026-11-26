@@ -1,5 +1,6 @@
 
 from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
 import sqlite3
 from pathlib import Path
 from werkzeug.utils import secure_filename
@@ -30,6 +31,7 @@ app = Flask(
 )
 
 app.config['UPLOAD_FOLDER'] = str(UPLOAD_FOLDER)
+CORS(app)
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5 MB
 
 # -----------------------------
@@ -293,15 +295,15 @@ def delete_item(item_id):
 # 12. Run application
 # -----------------------------
 
-if __name__ == "__main__":
+create_table()
 
-    create_table()
+if __name__ == "__main__":
 
     print("Database connected successfully!")
     print("Starting Lost & Found Portal...")
 
     app.run(
-        debug=True,
+        debug=False,
         port=5001,
         use_reloader=False
     )
